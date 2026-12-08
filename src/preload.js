@@ -9,6 +9,9 @@ contextBridge.exposeInMainWorld('desktop', {
 });
 
 contextBridge.exposeInMainWorld('cosmosDesktop', {
+  configureRemote: (url, token) => ipcRenderer.invoke('comfy:configure', url, token),
+  forgetRemote: () => ipcRenderer.invoke('comfy:forget'),
+  testRemote: () => ipcRenderer.invoke('comfy:test'),
   status: () => ipcRenderer.invoke('cosmos:status'),
   setKey: key => ipcRenderer.invoke('cosmos:set-key', key),
   clearKey: () => ipcRenderer.invoke('cosmos:clear-key'),

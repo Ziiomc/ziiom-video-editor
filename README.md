@@ -65,3 +65,15 @@ El instalador NSIS sin firma se crea en `dist/`. También existe el flujo [Cosmo
 ## Licencia
 
 MIT.
+
+## Motor alternativo: ComfyUI remoto (Wan 2.2)
+
+El editor sigue siendo una app de Windows. La GPU y los modelos viven en **tu servidor remoto privado**, no en tu PC. No utiliza la cuenta de NVIDIA o el endpoint de Cosmos. No aprovisiona un servidor, no adquiere créditos ni incluye cómputo gratuito.
+
+1. En una máquina con GPU NVIDIA instala/actualiza ComfyUI según el [flujo oficial Wan 2.2 5B](https://docs.comfy.org/tutorials/video/wan/wan2_2). Instala en **el servidor**, no en tu PC, los tres modelos del ejemplo oficial: `wan2.2_ti2v_5B_fp16.safetensors` en diffusion_models, `umt5_xxl_fp8_e4m3fn_scaled.safetensors` en text_encoders y `wan2.2_vae.safetensors` en vae.
+2. Usa un túnel privado o un proxy HTTPS con autenticación Bearer. No publiques ComfyUI sin protección. El editor también admite HTTP exclusivamente en localhost, para un túnel que tú controles. No uses enlaces de inicio de sesión ni URLs con secretos en los parámetros.
+3. Abre **Escenas IA → ComfyUI remoto**, introduce la URL base y, si tu proxy lo requiere, el token. El editor los conserva solo durante la sesión. Pulsa **Probar sin generar**: consulta GPU y modelos, sin encolar video.
+4. Selecciona una imagen si eliges imagen → video. Prueba 3 segundos primero para medir costo y calidad. El preset vertical pide 720×1280 y el horizontal 1280×720; el lienzo se recorta en la GPU, sin reescalar el MP4 descargado. Se admiten 3, 5 o 10 segundos. El generador Wan no añade audio: impórtalo en la línea de tiempo si lo necesitas.
+5. Los MP4 se guardan en la misma biblioteca local de escenas. Si se corta la conexión o cancelas la espera, el servidor podría seguir generando; consulta su cola antes de volver a enviar. El PNG de referencia, cuando se usa, queda en el directorio de entrada del servidor. Si alquilas GPU, verifica el costo y apágala al terminar.
+
+Verificación local: `npm run check` y `npm test`. Las pruebas usan una API simulada, no alquilan una GPU.

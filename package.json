@@ -9,8 +9,8 @@
     "start": "electron .",
     "dist": "electron-builder --win nsis --publish never",
     "pack": "electron-builder --dir",
-    "test": "node --test tests/cosmos-core.test.js",
-    "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer.js && node --check src/cosmos-core.js && node --check src/cosmos-ipc.js && node --check src/cosmos-studio.js"
+    "test": "node --test tests/*.test.js",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer.js && node --check src/cosmos-core.js && node --check src/cosmos-ipc.js && node --check src/cosmos-studio.js && node --check src/remote-video.js"
   },
   "dependencies": {
     "ffmpeg-static": "^5.2.0"

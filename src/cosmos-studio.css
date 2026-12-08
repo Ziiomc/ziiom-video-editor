@@ -98,3 +98,12 @@
 @media(max-width:1250px) { .cosmos-layout { grid-template-columns: minmax(300px,360px) minmax(370px,1fr); } .cosmos-side { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } }
 @media(max-width:900px) { .cosmos-layout { grid-template-columns: 1fr; } .cosmos-side { grid-template-columns: 1fr; } .cosmos-heading { align-items: flex-start; } .cosmos-heading .cosmos-outline { display: none; } .topbar { padding-left: 18px; } .mode-switch { margin-right: 0; } }
 @media(max-height:760px) { .cosmos-studio { height: calc(100vh - 58px); padding-top: 14px; } .cosmos-heading { margin-bottom: 13px; } .cosmos-panel-head { padding: 15px; } .cosmos-form { padding: 15px; } }
+
+#videoProvider, #comfyControls input {
+  width: 100%; min-width: 0; border: 1px solid #354551; border-radius: 8px;
+  background: #0a1118; color: #e1ebf4; font-size: 11px; padding: 9px;
+}
+#videoProvider { margin-bottom: 18px; }
+#comfyControls { padding: 0 16px 12px; }
+#comfyControls .cosmos-label { margin: 12px 0 6px; }
+#comfyControls button { margin: 10px 3px 0 0; }

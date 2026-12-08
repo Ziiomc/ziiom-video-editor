@@ -26,19 +26,21 @@
     </header>
 
 
-    <section id="cosmosStudio" class="cosmos-studio" aria-label="Generador de escenas Cosmos">
+    <section id="cosmosStudio" class="cosmos-studio" aria-label="Generador de escenas remoto">
       <header class="cosmos-heading">
-        <div><div class="cosmos-eyebrow">ESTUDIO DE GENERACIÓN · NVIDIA COSMOS3 NANO</div>
+        <div><div class="cosmos-eyebrow">ESTUDIO DE GENERACIÓN REMOTA</div>
           <h1>Convierte tus ideas en escenas.</h1>
-          <p>Imagina, genera, previsualiza y lleva cada toma a la línea de tiempo. GPU remota de NVIDIA cuando tu API tenga acceso.</p>
+          <p>Imagina, genera, previsualiza y lleva cada toma a la línea de tiempo. Usa una GPU remota y conserva tus videos en este equipo.</p>
         </div>
         <button id="cosmosOpenBuildTop" class="cosmos-outline" type="button">Abrir NVIDIA Build ↗</button>
       </header>
 
       <div class="cosmos-layout">
         <section class="cosmos-panel cosmos-creator" aria-label="Configuración de escena">
-          <div class="cosmos-panel-head"><div><small>01 / CREACIÓN</small><h2>Configurar escena</h2></div><span class="cosmos-chip">COSMOS NANO</span></div>
+          <div class="cosmos-panel-head"><div><small>01 / CREACIÓN</small><h2>Configurar escena</h2></div><span id="videoProviderBadge" class="cosmos-chip">COSMOS NANO</span></div>
           <div class="cosmos-form">
+            <label class="cosmos-label" for="videoProvider">Motor de video</label>
+            <select id="videoProvider"><option value="comfy" selected>ComfyUI remoto · Wan 2.2</option><option value="cosmos">NVIDIA Cosmos3 Nano</option></select>
             <label class="cosmos-label">Tipo de generación</label>
             <div class="cosmos-modes" role="group" aria-label="Modo de generación">
               <button type="button" data-cosmos-mode="text2video" class="selected">Texto → video</button>
@@ -78,7 +80,7 @@
                   <option value="1">1 segundo</option><option value="2">2 segundos</option>
                   <option value="3" selected>3 segundos</option><option value="4">4 segundos</option>
                   <option value="5">5 segundos</option><option value="6">6 segundos</option>
-                  <option value="7">7 segundos</option><option value="8">8 segundos</option>
+                  <option value="7">7 segundos</option><option value="8">8 segundos</option><option value="10">10 segundos</option>
                 </select>
               </label>
               <label>Velocidad
@@ -86,7 +88,7 @@
               </label>
             </div>
 
-            <details class="cosmos-advanced">
+            <details id="cosmosAdvanced" class="cosmos-advanced">
               <summary>Parámetros avanzados <span>Semilla y pasos</span></summary>
               <div class="cosmos-duo">
                 <label>Semilla
@@ -100,7 +102,7 @@
 
             <button id="cosmosGenerate" type="button" class="cosmos-generate">✦ Generar escena <span>→</span></button>
             <button id="cosmosCancel" type="button" class="cosmos-outline hidden">Cancelar espera</button>
-            <p class="cosmos-disclaimer">Las generaciones usan la cuota de tu cuenta NVIDIA. La API pública puede responder 404 aunque el Playground funcione.</p>
+            <p id="videoDisclaimer" class="cosmos-disclaimer">Las generaciones usan la cuota de tu cuenta NVIDIA. La API pública puede responder 404 aunque el Playground funcione.</p>
           </div>
         </section>
 
@@ -131,7 +133,17 @@
 
         <aside class="cosmos-side" aria-label="Conexión y biblioteca">
           <section class="cosmos-panel cosmos-connect">
-            <div class="cosmos-panel-head"><div><small>03 / CONEXIÓN</small><h2>Motor NVIDIA</h2></div><span id="cosmosKeyBadge" class="cosmos-chip">SIN CLAVE</span></div>
+            <div class="cosmos-panel-head"><div><small>03 / CONEXIÓN</small><h2 id="videoConnectionTitle">Conexión remota</h2></div><span id="cosmosKeyBadge" class="cosmos-chip">SIN CLAVE</span></div>
+            <div id="comfyControls" class="hidden">
+              <label class="cosmos-label" for="comfyUrl">URL del servidor ComfyUI</label>
+              <input type="url" id="comfyUrl" spellcheck="false" autocomplete="off" placeholder="https://tu-servidor…" />
+              <label class="cosmos-label" for="comfyToken">Token del servidor (si lo requiere)</label>
+              <input type="password" id="comfyToken" autocomplete="off" spellcheck="false" />
+              <button id="comfyConnect" class="cosmos-primary-soft" type="button">Conectar</button>
+              <button id="comfyTest" class="cosmos-outline" type="button">Probar sin generar</button>
+              <button id="comfyForget" class="cosmos-link" type="button">Desconectar</button>
+            </div>
+            <div id="nvidiaControls">
             <label class="cosmos-label" for="cosmosKey">API Key de NVIDIA</label>
             <div class="cosmos-key-group">
               <input type="password" id="cosmosKey" autocomplete="off" spellcheck="false" placeholder="nvapi-..." />
@@ -140,6 +152,7 @@
             <div class="cosmos-connect-actions">
               <button type="button" id="cosmosTest" class="cosmos-outline">Comprobar ruta API</button>
               <button type="button" id="cosmosForgetKey" class="cosmos-link">Olvidar clave</button>
+            </div>
             </div>
             <p class="cosmos-security">Clave solo en memoria durante la sesión. Nunca se escribe en el proyecto, en GitHub ni en el historial de escenas.</p>
             <div class="cosmos-connect-result" id="cosmosConnectionResult" role="status">El editor está listo. Conecta tu clave para comprobar el acceso.</div>

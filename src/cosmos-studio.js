@@ -4,6 +4,7 @@
   const el = id => document.getElementById(id);
   const studio = {
     mode: 'text2video',
+    provider: 'comfy',
     imageName: '',
     working: false,
     selectedVideo: null,
@@ -28,6 +29,7 @@
   function setBusy(value) {
     studio.working = value;
     el('cosmosGenerate').disabled = value;
+    ['videoProvider','comfyConnect','comfyForget','cosmosSaveKey','cosmosForgetKey'].forEach(id => { el(id).disabled = value; });
     el('cosmosCancel').classList.toggle('hidden', !value);
     document.querySelectorAll('[data-cosmos-mode]').forEach(button => { button.disabled = value; });
   }
@@ -105,12 +107,61 @@
   async function refreshStatus() {
     try {
       const response = await api.status();
-      studio.connected = response.keyConfigured;
-      el('cosmosKeyBadge').textContent = response.keyConfigured ? 'CLAVE LISTA' : 'SIN CLAVE';
-      el('cosmosKeyBadge').classList.toggle('key-missing', !response.keyConfigured);
-      if (!response.keyConfigured) showConnection('No hay API Key en esta sesión. Puedes obtenerla en NVIDIA Build.');
+      const comfy = studio.provider === 'comfy';
+      const configured = comfy ? response.remoteConfigured : response.keyConfigured;
+      studio.connected = configured;
+      el('cosmosKeyBadge').textContent = configured ? 'CONFIGURADO' : 'SIN CONECTAR';
+      el('cosmosKeyBadge').classList.toggle('key-missing', !configured);
+      if (!configured) showConnection(comfy
+        ? 'Introduce la URL de tu servidor privado. Este editor no instala modelos ni alquila recursos.'
+        : 'No hay API Key en esta sesión. Puedes obtenerla en NVIDIA Build.');
+      else showConnection('Conexión configurada. Usa la prueba antes de generar.');
     } catch (error) { showConnection(cleanError(error), true); }
   }
+  function chooseProvider(provider) {
+    studio.provider = provider;
+    const comfy = provider === 'comfy';
+    el('comfyControls').classList.toggle('hidden', !comfy);
+    el('nvidiaControls').classList.toggle('hidden', comfy);
+    el('cosmosOpenBuildTop').classList.toggle('hidden', comfy);
+    el('cosmosAdvanced').classList.toggle('hidden', comfy);
+    el('videoConnectionTitle').textContent = comfy ? 'ComfyUI remoto' : 'Motor NVIDIA';
+    el('videoProviderBadge').textContent = comfy ? 'WAN 2.2' : 'COSMOS NANO';
+    el('videoDisclaimer').textContent = comfy
+      ? 'Se enviará el prompt y, si eliges una, la imagen al servidor. El video no incluye audio. El proveedor de la GPU puede cobrar por uso.'
+      : 'Las generaciones usan la cuota NVIDIA. La API puede responder 404 aunque el Playground funcione.';
+    for (const o of el('cosmosAspect').options) o.hidden = o.disabled = comfy && !['16_9','9_16'].includes(o.value);
+    for (const o of el('cosmosSeconds').options) o.hidden = o.disabled = comfy ? !['3','5','10'].includes(o.value) : o.value === '10';
+    el('cosmosAspect').value = comfy ? '9_16' : '16_9';
+    el('cosmosTier').value = comfy ? '720' : '480';
+    el('cosmosTier').disabled = comfy;
+    el('cosmosSeconds').value = comfy ? '10' : '3';
+    el('cosmosSeed').value = '';
+    void refreshStatus();
+  }
+  el('videoProvider').addEventListener('change', event => chooseProvider(event.target.value));
+  el('comfyConnect').addEventListener('click', async () => {
+    try {
+      await api.configureRemote(el('comfyUrl').value, el('comfyToken').value);
+      el('comfyToken').value = '';
+      if (studio.provider === 'comfy') await refreshStatus();
+    } catch (error) { showConnection(cleanError(error), true); }
+  });
+  el('comfyForget').addEventListener('click', async () => {
+    await api.forgetRemote();
+    el('comfyUrl').value = '';
+    el('comfyToken').value = '';
+    if (studio.provider === 'comfy') await refreshStatus();
+  });
+  el('comfyTest').addEventListener('click', async () => {
+    const button = el('comfyTest');
+    button.disabled = true;
+    showConnection('Comprobando servidor y modelos sin generar...');
+    try { const r = await api.testRemote(); if (studio.provider === 'comfy') showConnection(r.detail, !r.available); }
+    catch (error) { if (studio.provider === 'comfy') showConnection(cleanError(error), true); }
+    finally { button.disabled = false; }
+  });
+
   el('cosmosSaveKey').addEventListener('click', async () => {
     const keyField = el('cosmosKey');
     try {
@@ -154,7 +205,7 @@
   }
   el('cosmosVideo').addEventListener('error', () => {
     if (studio.selectedVideo) {
-      showProgress('El MP4 se guardó, pero este reproductor puede no admitir el códec VP9. Ábrelo desde la carpeta de resultados.', 'error');
+      showProgress('El MP4 se guardó, pero no se pudo reproducir aquí. Ábrelo desde la carpeta de resultados.', 'error');
     }
   });
   async function refreshLibrary() {
@@ -207,6 +258,7 @@
     if (!prompt) { showProgress('Escribe un prompt antes de generar.', 'error'); el('cosmosPrompt').focus(); return; }
     if (studio.mode === 'image2video' && !studio.imageName) { showProgress('Selecciona una imagen de referencia.', 'error'); return; }
     const options = {
+      provider: studio.provider,
       mode: studio.mode,
       prompt,
       tier: el('cosmosTier').value,
@@ -242,6 +294,6 @@
   });
   api.onProgress(detail => { if (studio.working) showProgress(detail.message, detail.phase); });
   chooseMode('text2video');
-  void refreshStatus();
+  chooseProvider(el('videoProvider').value);
   void refreshLibrary();
 })();
